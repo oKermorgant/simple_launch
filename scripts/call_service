@@ -9,11 +9,29 @@ from subprocess import check_output, CalledProcessError
 from time import sleep
 from importlib import import_module
 
+
+def rgetattr(obj, attr):
+    if attr == '':
+        return obj
+    return eval(f'obj.{attr}')
+
+
+def rsetattr(obj, attr, val, cast=True):
+    pre, _, post = attr.rpartition('.')
+    if pre:
+        return setattr(rgetattr(obj, pre), post, val)
+    if cast:
+        return setattr(obj, post, type(getattr(obj, post))(val))
+    else:
+        return setattr(obj, post, val)
+
+
 rclpy.init(args=None)
 node = Node('call_service_' + ''.join(choice(ascii_letters) for _ in range(8)))
 
 server = node.declare_parameter('simple_launch.server', '').value
 verbosity = node.declare_parameter('simple_launch.verbosity', '').value
+fields = node.declare_parameter('simple_launch.fields', ['']).value
 
 req_v = 'req' in verbosity
 res_v = 'res' in verbosity
@@ -47,18 +65,38 @@ srv = getattr(pkg, srv)
 req = srv.Request()
 
 # declare request fields as node params
-for field in req.get_fields_and_field_types():
-    default_val = getattr(req,field)
+for field in fields:
+    if not field:
+        continue
+    default_val = rgetattr(req,field)
     try:
-        param = node.declare_parameter(field, default_val)
+        param = node.declare_parameter(field, default_val).value
     except TypeError:   # some numpy array
-        param = node.declare_parameter(field, default_val.tolist())
+        param = node.declare_parameter(field, default_val.tolist()).value
 
     # handle namespace
-    if param.value == '__ns':
-        setattr(req, field, node.get_namespace())
-    else:
-        setattr(req, field, param.value)
+    if param == '__ns':
+        param = node.get_namespace()
+    rsetattr(req, field, param)
+
+
+# # declare request fields as node params
+# for field in req.get_fields_and_field_types():
+#     default_val = getattr(req,field)
+#     try:
+#         param = node.declare_parameter(field, default_val)
+#     except TypeError:   # some numpy array
+#         param = node.declare_parameter(field, default_val.tolist())
+#     except AttributeError:
+#         pass
+#
+#     for
+#
+#     # handle namespace
+#     if param.value == '__ns':
+#         setattr(req, field, node.get_namespace())
+#     else:
+#         setattr(req, field, param.value)
 
 # call and exit
 client = node.create_client(srv, server)

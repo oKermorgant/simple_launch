@@ -432,6 +432,7 @@ class SimpleLauncher:
         params = {'simple_launch.server': server, 'simple_launch.verbosity': verbosity}
         if request is not None:
             params.update(request)
+            params['simple_launch.fields'] = list(request.keys())
         return self.node('simple_launch', 'call_service', parameters = params, **kwargs)
 
     def set_parameters(self, node_name, parameters: dict = {}, verbosity = '', **kwargs):
