@@ -3,11 +3,14 @@ This package provides a Python class to help writing ROS 2 launch files.
 
 The motivation behind this package is that the ROS 2 launch Python syntax may not be suited for many simple cases such as running basic nodes, spawning a `robot_state_publisher`, and grouping nodes in namespaces or components.
 
+**Note** As of ROS 2 `Humble` the Python launch API is considered as backend and the XML should be favored if possible:
+ - ROS 2 `Humble` makes the XML launch syntax almost feature-equal to Python. For simple cases it might be enough.
+ - ROS 2 `Jazzy` makes it much easier to use [`ros_gz_bridge`](https://github.com/gazebosim/ros_gz/blob/jazzy/ros_gz_bridge/launch/ros_gz_bridge.launch) from XML launch files (yet a bit more verbose than `simple_launch`).
+ - However if you want or need to stay in Python, this package will for sure help.
+
 **Thanks**: this package is inspired by [ros2_launch_util](https://github.com/bponsler/ros2_launch_util).
 
 The entry point is the `SimpleLauncher` class, which has several capabilities.
-
-**Note** as of ROS 2 Humble the XML launch syntax is almost feature-equal to Python. For simple cases it might be enough, and `simple_launch` can be used for more advanced usage (notably Gazebo interaction).
 
 #### ROS Packages
 
